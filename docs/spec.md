@@ -68,7 +68,7 @@ Stages, in order, with default probability: New 10%, Qualified 25%, Proposal 50%
 
 **Pipeline** (`/pipeline`)
 
-- One column per stage, in stage order. Each column heading shows the stage, deal count, total value and expected revenue. A header strip shows the total value and expected revenue of open deals.
+- One column per stage, in stage order. Each column has a header in its stage colour showing the stage, deal count, total value and expected revenue. A summary panel above the board shows the total value and expected revenue of open deals, the open and late deal counts, and a bar splitting open value by stage. The layout is mockup B in `docs/mockups/`.
 - Cards show deal name, organization, value, probability and close date. Late deals are marked.
 - Drag a card to another column or to a place within a column. A card can be dropped at any position, including the top and bottom, and keeps that position after a refresh.
 - Each column has an "Add deal" button that opens the deal form with that stage preset.
@@ -401,27 +401,38 @@ The Deals table has the same layout with deal columns. A late deal shows its clo
                                          +-----------------------------+
 ```
 
-**Pipeline**
+**Pipeline** (chosen design: mockup B, `docs/mockups/pipeline-b-colour-headers.html`)
 
 ```
 +---------------------------------------------------------------------------+
-| Pipeline          Open value US$1.2M    Expected revenue US$540k          |
+| Pipeline                                                    [ New deal ]  |
+| +-----------------------------------------------------------------------+ |
+| | Open value     Expected revenue   Open deals   Late                   | |
+| | US$1,391,000   US$661,050         14           3                      | |
+| | [====== New ===][=== Qualified ===][==== Proposal ====][= Negotiation =]| |
+| | o New US$153k  o Qualified US$338k  o Proposal US$455k  o Negot. US$445k| |
+| +-----------------------------------------------------------------------+ |
 | +--------+ +----------+ +----------+ +-------------+ +-------+ +--------+ |
-| |New  4  | |Qualified5| |Proposal 5| |Negotiation 4| |Won  6 | |Lost  5 | |
-| |$310k   | |$420k     | |$380k     | |$290k        | |       | |        | |
-| |Exp $31k| |Exp $105k | |Exp $190k | |Exp $217k    | |       | |        | |
+| |New    4| |Qualified4| |Proposal 3| |Negotiation 3| |Won   2| |Lost   2| |
+| |$153k   | |$338k     | |$455k     | |$445k        | |$130k  | |$64k    | |
+| | Exp $15k| | Exp $85k | | Exp $228k| | Exp $334k   | | closed| | closed | |
+| |(filled header in stage colour)                                         |
 | |[+ Add] | |[+ Add]   | |[+ Add]   | |[+ Add]      | |[+ Add]| |[+ Add] | |
-| |+------+| |+--------+| |+--------+| |+-----------+| |       | |        | |
-| ||Deal  || ||Deal    || ||Deal    || ||Deal       || |       | |        | |
-| ||Acme  || ||Orbit   || ||Nova    || ||Zenith     || |       | |        | |
-| ||$40k  || ||$85k    || ||$120k   || ||$95k  LATE || |       | |        | |
-| ||10%   || ||25% 3Mar|| ||50% 9Feb|| ||75% 1Dec   || |       | |        | |
-| |+------+| |+--------+| |+--------+| |+-----------+| |       | |        | |
+| |+------+| |+--------+| |+--------+| |+-----------+| |+-----+| |+------+| |
+| ||Deal  || ||Deal    || ||Deal    || ||Deal       || ||Deal || ||Deal  || |
+| ||Org   || ||Org     || ||Org     || ||Org        || ||Org  || ||Org   || |
+| ||$40k 10%|| ||$85k 25%|| ||$120k 50%|| ||$95k 75% || ||$58k || ||$39k  || |
+| ||22 Jan || ||14 Feb  || ||20 Dec  || ||3 Dec LATE|| ||24 Nov|| ||19 Nov|| |
+| |+------+| |+--------+| |+--------+| |+-----------+| |+-----+| |+------+| |
 | +--------+ +----------+ +----------+ +-------------+ +-------+ +--------+ |
 +---------------------------------------------------------------------------+
 ```
 
-The header and column figures cover open deals only (see question 10). Won and Lost columns show their count and value, labelled as not part of the open totals.
+- The summary panel at the top shows open value, expected revenue, open deals and late deals, with a bar that splits open value by stage (New to Negotiation) and a legend with each stage's value.
+- Each column has a header filled with the stage colour (New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean, Won Midnight, Lost grey-blue), showing the stage, deal count, value and expected revenue. Won and Lost headers show "closed" instead of expected revenue.
+- Below the header sit the "Add deal" button and the cards, on the page background with no lane behind them.
+- Cards are white. A late card has a pale Raspberry background and a "Late" tag.
+- The header and column figures cover open deals only (see question 10). Won and Lost columns show their count and value, and the headers say they are closed.
 
 **Deal detail** (contact detail is the same without the stage strip)
 

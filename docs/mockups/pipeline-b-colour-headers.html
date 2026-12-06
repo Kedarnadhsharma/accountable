@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Pipeline mockup B: Colour headers and stage bar</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"><style>*{box-sizing:border-box;margin:0}body{font-family:"Instrument Sans",system-ui,sans-serif;background:#F0F4F5;color:#073B4C;width:1440px;min-height:900px;display:flex;font-size:14px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.side{width:216px;background:#fff;padding:24px 14px;display:flex;flex-direction:column;gap:28px;flex:none;min-height:900px}
+.logo{font-weight:700;font-size:18px;display:flex;align-items:center;gap:10px;padding:0 10px}.mark{width:22px;height:22px;border-radius:7px;background:#06D6A0}
+nav{display:flex;flex-direction:column;gap:4px}nav a{padding:10px 12px;border-radius:10px;font-weight:500;color:#073B4C;opacity:.75}
+nav a.on{background:#06D6A0;opacity:1;font-weight:600}
+main{flex:1;padding:28px 32px;min-width:0}
+.btn{background:#06D6A0;color:#073B4C;font:600 14px "Instrument Sans";border:0;border-radius:10px;padding:10px 16px}
+.late{background:#EF476F;color:#fff;font-weight:600;font-size:11px;padding:2px 7px;border-radius:99px}
+h1{font-size:28px;font-weight:700}
+
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.sum{background:#fff;border-radius:16px;padding:18px 22px;margin-bottom:16px}
+.sumrow{display:flex;gap:44px;margin-bottom:14px}.sumrow small{display:block;opacity:.7}.sumrow b{font-size:26px}
+.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:3px}.bar i{display:block;height:100%}
+.legend{display:flex;gap:18px;margin-top:10px;font-size:12px;opacity:.85}.legend span{display:flex;gap:6px;align-items:center}.legend em{width:9px;height:9px;border-radius:50%;display:block}
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;align-items:start}
+.col{display:flex;flex-direction:column;gap:8px}
+.ch{border-radius:14px;padding:12px 14px}.ch .n{display:flex;justify-content:space-between;font-weight:700}
+.ch .f{display:flex;justify-content:space-between;font-size:12px;margin-top:8px;opacity:.95}
+.add{background:#fff;border:0;border-radius:12px;padding:8px;font:600 13px "Instrument Sans";color:#073B4C}
+.card{background:#fff;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:5px}
+.card.islate{background:#FFF1F4}
+.card .t{font-weight:600;line-height:1.25}.card .o{opacity:.7;font-size:12px}
+.card .r{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-top:2px}.card .v{font-size:14px;font-weight:500}
+</style></head><body><aside class="side"><div class="logo"><span class="mark"></span>Accountable</div>
+<nav><a>Dashboard</a><a>Organizations</a><a>Contacts</a><a>Deals</a><a class="on">Pipeline</a></nav></aside><main><div class="top"><h1>Pipeline</h1><button class="btn">New deal</button></div>
+<section class="sum"><div class="sumrow" id="sumrow"></div><div class="bar" id="bar"></div><div class="legend" id="legend"></div></section>
+<div class="board" id="board"></div></main><script>
+const TODAY="2026-12-06";
+const STAGES=[
+ {k:"New",c:"#06D6A0",t:"#073B4C",tx:"#04785B"},
+ {k:"Qualified",c:"#FFC145",t:"#073B4C",tx:"#8A5F00"},
+ {k:"Proposal",c:"#F78C6B",t:"#073B4C",tx:"#B04A27"},
+ {k:"Negotiation",c:"#118AB2",t:"#fff",tx:"#118AB2"},
+ {k:"Won",c:"#073B4C",t:"#fff",tx:"#073B4C"},
+ {k:"Lost",c:"#8FA7AF",t:"#073B4C",tx:"#5B7680"}];
+const D=[
+ ["New","Analytics suite rollout","Northwind Analytics",42000,10,"2027-01-22"],
+ ["New","Fleet routing pilot","Harbor Logistics",28000,10,"2027-02-05"],
+ ["New","Clinic scheduling add-on","Mercy Health Group",65000,10,"2026-12-01"],
+ ["New","Seat expansion","Brightpath Education",18000,10,"2027-01-30"],
+ ["Qualified","Platform migration","Ledgerline Finance",120000,25,"2027-02-14"],
+ ["Qualified","Storefront integration","Maple &amp; Oak Retail",54000,25,"2027-01-18"],
+ ["Qualified","Data warehouse licence","Northwind Analytics",88000,25,"2027-03-02"],
+ ["Qualified","Compliance module","Mercy Health Group",76000,25,"2026-11-28"],
+ ["Proposal","Annual platform renewal","Ledgerline Finance",210000,50,"2026-12-20"],
+ ["Proposal","Warehouse tracking","Harbor Logistics",95000,50,"2027-01-12"],
+ ["Proposal","Campus-wide licence","Brightpath Education",150000,50,"2027-02-01"],
+ ["Negotiation","Enterprise agreement","Northwind Analytics",245000,75,"2026-12-15"],
+ ["Negotiation","Multi-site rollout","Mercy Health Group",132000,75,"2026-12-03"],
+ ["Negotiation","POS replacement","Maple &amp; Oak Retail",68000,75,"2027-01-08"],
+ ["Won","Reporting upgrade","Ledgerline Finance",58000,100,"2026-11-24"],
+ ["Won","Route optimiser","Harbor Logistics",72000,100,"2026-11-10"],
+ ["Lost","Learning portal","Brightpath Education",39000,0,"2026-11-19"],
+ ["Lost","Insights add-on","Maple &amp; Oak Retail",25000,0,"2026-10-30"]
+].map((d,i)=>({id:i,stage:d[0],name:d[1],org:d[2],value:d[3],prob:d[4],close:d[5]}));
+const usd=n=>"US$"+n.toLocaleString("en-US");
+const short=n=>n>=1e6?"US$"+(n/1e6).toFixed(2)+"M":"US$"+Math.round(n/1000)+"k";
+const late=d=>d.close<TODAY&&d.stage!=="Won"&&d.stage!=="Lost";
+const fmt=s=>new Date(s+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const stageOf=k=>STAGES.find(s=>s.k===k);
+const tot=(arr)=>({v:arr.reduce((a,d)=>a+d.value,0),e:arr.reduce((a,d)=>a+d.value*d.prob/100,0),n:arr.length});
+const open=D.filter(d=>d.stage!=="Won"&&d.stage!=="Lost");
+const initials=s=>s.replace(/&amp;/g,"&").split(" ").map(w=>w[0]).slice(0,2).join("");
+
+const t=tot(open);
+sumrow.innerHTML=`<div><small>Open value</small><b class="mono">${usd(t.v)}</b></div><div><small>Expected revenue</small><b class="mono">${usd(Math.round(t.e))}</b></div><div><small>Open deals</small><b class="mono">${t.n}</b></div><div><small>Late</small><b class="mono" style="color:#EF476F">${open.filter(late).length}</b></div>`;
+const os=STAGES.slice(0,4);
+bar.innerHTML=os.map(s=>`<i style="background:${s.c};width:${tot(D.filter(d=>d.stage===s.k)).v/t.v*100}%"></i>`).join("");
+legend.innerHTML=os.map(s=>`<span><em style="background:${s.c}"></em>${s.k} <b class="mono">${short(tot(D.filter(d=>d.stage===s.k)).v)}</b></span>`).join("");
+board.innerHTML=STAGES.map(s=>{const a=D.filter(d=>d.stage===s.k),x=tot(a),isOpen=!["Won","Lost"].includes(s.k);
+return `<section class="col"><div class="ch" style="background:${s.c};color:${s.t}"><div class="n"><span>${s.k}</span><span class="mono">${x.n}</span></div>
+<div class="f mono"><span>${short(x.v)}</span><span>${isOpen?"Exp "+short(x.e):"closed"}</span></div></div>
+<button class="add">+ Add deal</button>
+${a.map(d=>`<article class="card ${late(d)?"islate":""}"><div class="t">${d.name}</div><div class="o">${d.org}</div>
+<div class="r"><span class="v mono">${usd(d.value)}</span><span class="mono">${d.prob}%</span></div>
+<div class="r"><span class="mono">${fmt(d.close)}</span>${late(d)?'<span class="late">Late</span>':''}</div></article>`).join("")}</section>`}).join("");
+</script></body></html>
