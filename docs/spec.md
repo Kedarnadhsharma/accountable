@@ -28,128 +28,203 @@ A complete single-user sales CRM that runs locally with `npm run dev`, with five
 
 ## Requirements
 
+### How requirements are identified
+
+Every requirement has a unique ID in the form `REQ-<AREA>-<NN>`, and every security requirement has one in the form `SEC-<NN>`. IDs are never reused or renumbered. If a requirement is dropped, it stays in the list marked "Withdrawn", and a new requirement gets the next free number. The "Traceability" section at the end lists every ID, with columns to fill in when the build is done: where it was built and which tests prove it.
+
+| Area | Covers |
+| --- | --- |
+| `DATA` | Records, fields and rules |
+| `DASH` | Dashboard |
+| `ORG` | Organizations section |
+| `CON` | Contacts section |
+| `DEAL` | Deals section |
+| `PIPE` | Pipeline |
+| `TBL` | Behaviour shared by the three tables |
+| `ACT` | Activities and timelines |
+| `DEL` | Deleting |
+| `LATE` | Late deals |
+| `SEED` | Sample data and reset |
+| `NFR` | Running, persistence, performance, display, accessibility |
+| `SEC` | Security (separate numbering, see "Security") |
+
 ### Records and fields
 
-| Record | Fields | Rules |
-| --- | --- | --- |
-| Organization | name (required), website, industry, notes | Has many contacts and many deals. |
-| Contact | name (required), email, phone, job title, organization (optional), status: lead, qualified or customer (required, default lead) | Email, if given, must look like an email address. |
-| Deal | name (required), organization (required), main contact (optional), stage (required, default New), value in USD (required, 0 or more, whole dollars), probability 0 to 100, close date (required), position in its column | The main contact, if given, should belong to the chosen organization. The form only offers that organization's contacts. |
-| Activity | type: note, call or email (required), contact or deal (exactly one, required), description (required), happened at, follow-up date (optional), done (default false) | Done can only be set when there is a follow-up date. |
-| Stage change | deal, from stage, to stage, happened at | Created by the system whenever a deal's stage changes. Read-only. |
+| ID | Record | Fields | Rules |
+| --- | --- | --- | --- |
+| REQ-DATA-01 | Organization | name (required), website, industry, notes | Has many contacts and many deals. |
+| REQ-DATA-02 | Contact | name (required), email, phone, job title, organization (optional), status: lead, qualified or customer (required, default lead) | Email, if given, must look like an email address. |
+| REQ-DATA-03 | Deal | name (required), organization (required), main contact (optional), stage (required, default New), value in USD (required, 0 or more, whole dollars), probability 0 to 100, close date (required), position in its column | The main contact, if given, should belong to the chosen organization. The form only offers that organization's contacts. |
+| REQ-DATA-04 | Activity | type: note, call or email (required), contact or deal (exactly one, required), description (required), happened at, follow-up date (optional), done (default false) | Done can only be set when there is a follow-up date. |
+| REQ-DATA-05 | Stage change | deal, from stage, to stage, happened at | Created by the system whenever a deal's stage changes. Read-only. |
 
-Stages, in order, with default probability: New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100%, Lost 0%.
+| ID | Requirement |
+| --- | --- |
+| REQ-DATA-06 | Stages are New, Qualified, Proposal, Negotiation, Won and Lost, in that order, with default probabilities 10%, 25%, 50%, 75%, 100% and 0%. |
+| REQ-DATA-07 | A deal takes the default probability of its new stage whenever its stage changes, by drag or by editing. A probability set by hand is kept until the stage changes, unless it is changed in the same edit as the stage. |
+| REQ-DATA-08 | When a deal moves to Won or Lost, its close date becomes that day. |
 
 ### Sections
 
 **Dashboard** (landing page, `/`)
 
-- Summary figures: open pipeline value, expected revenue (value × probability, summed over open deals), revenue won this month, deals won this month, and number of overdue follow-ups.
-- Line chart: revenue won by month for the last 12 months.
-- Bar chart: deals won by month for the same months.
-- Pipeline visual: a funnel of value reaching each stage, including lost deals (see question 6), with the value and deal count for each stage and a final Lost bar.
-- Recent activity: the latest 10 entries across all activities and stage changes, newest first. Each links to its contact or deal.
-- Follow-ups: overdue and upcoming, each with a "Mark done" button and a link to the contact or deal. Marking done updates the list and the overdue figure right away.
+| ID | Requirement |
+| --- | --- |
+| REQ-DASH-01 | Summary figures: open pipeline value, expected revenue (value × probability, summed over open deals), revenue won this month, deals won this month, and number of overdue follow-ups. |
+| REQ-DASH-02 | Line chart: revenue won by month for the last 12 months. |
+| REQ-DASH-03 | Bar chart: deals won by month for the same months. |
+| REQ-DASH-04 | Pipeline visual: a funnel of value reaching each stage, including lost deals (see question 6), with the value and deal count for each stage and a final Lost bar. |
+| REQ-DASH-05 | Recent activity: the latest 10 entries across all activities and stage changes, newest first. Each links to its contact or deal. |
+| REQ-DASH-06 | Follow-ups: overdue and upcoming, each with a "Mark done" button and a link to the contact or deal. Marking done updates the list and the overdue figure right away. |
+| REQ-DASH-07 | The dashboard is the landing page, and its figures match the data and change when a deal is marked won or a follow-up is added. |
 
 **Organizations** (`/organizations`, `/organizations/:id`)
 
-- Table: name, industry, website, number of contacts, number of deals.
-- Detail page: the fields, its contacts (linked) and its deals (linked, with stage and value).
+| ID | Requirement |
+| --- | --- |
+| REQ-ORG-01 | Table: name, industry, website, number of contacts, number of deals. |
+| REQ-ORG-02 | Detail page: the fields, its contacts (linked) and its deals (linked, with stage and value). |
 
 **Contacts** (`/contacts`, `/contacts/:id`)
 
-- Table: name, email, phone, job title, organization, status. A status filter (All, Lead, Qualified, Customer) sits above the table.
-- Detail page: the fields, the organization (linked), the deals they are main contact of, a button to log an activity, and a timeline of activities, newest first.
+| ID | Requirement |
+| --- | --- |
+| REQ-CON-01 | Table: name, email, phone, job title, organization, status. |
+| REQ-CON-02 | A status filter (All, Lead, Qualified, Customer) sits above the table. |
+| REQ-CON-03 | Detail page: the fields, the organization (linked), the deals they are main contact of, a button to log an activity, and a timeline of activities, newest first. |
 
 **Deals** (`/deals`, `/deals/:id`)
 
-- Table: name, organization, main contact, stage, value, probability, close date. Late deals are marked in the row (see "Late deals").
-- Detail page: the fields, organization and main contact (linked), a button to log an activity, and a timeline of activities and stage changes, newest first.
+| ID | Requirement |
+| --- | --- |
+| REQ-DEAL-01 | Table: name, organization, main contact, stage, value, probability, close date. Late deals are marked in the row (see REQ-LATE-01). |
+| REQ-DEAL-02 | Detail page: the fields, organization and main contact (linked), a button to log an activity, and a timeline of activities and stage changes, newest first. |
 
 **Pipeline** (`/pipeline`)
 
-- One column per stage, in stage order. Each column has a header in its stage colour showing the stage, deal count, total value and expected revenue. A summary panel above the board shows the total value and expected revenue of open deals, the open and late deal counts, and a bar splitting open value by stage. The layout is mockup B in `docs/mockups/`.
-- Cards show deal name, organization, value, probability and close date. Late deals are marked.
-- Drag a card to another column or to a place within a column. A card can be dropped at any position, including the top and bottom, and keeps that position after a refresh.
-- Each column has an "Add deal" button that opens the deal form with that stage preset.
-- Totals update immediately when a card is dropped, without waiting for the server (the move is rolled back with an error message if the server rejects it).
-- Clicking a card opens the deal's page.
+| ID | Requirement |
+| --- | --- |
+| REQ-PIPE-01 | One column per stage, in stage order. Each column has a header in its stage colour showing the stage, deal count, total value and expected revenue. |
+| REQ-PIPE-02 | A summary panel above the board shows the total value and expected revenue of open deals, the open and late deal counts, and a bar splitting open value by stage. The layout is mockup B in `docs/mockups/`. |
+| REQ-PIPE-03 | Cards show deal name, organization, value, probability and close date. Late deals are marked. |
+| REQ-PIPE-04 | Drag a card to another column or to a place within a column. A card can be dropped at any position, including the top and bottom, and keeps that position after a refresh. |
+| REQ-PIPE-05 | Each column has an "Add deal" button that opens the deal form with that stage preset, and the new deal starts at that stage. |
+| REQ-PIPE-06 | Totals update immediately when a card is dropped, without waiting for the server. The move is rolled back with an error message if the server rejects it. |
+| REQ-PIPE-07 | Clicking a card opens the deal's page. |
+| REQ-PIPE-08 | The board and column totals cover open deals only. Won and Lost columns show their count and value and are labelled as closed. |
 
 ### Tables (all three lists)
 
-- Search box that filters across the visible text columns as you type.
-- Click a column heading to sort ascending, again for descending. An arrow shows the current sort.
-- "New" button that opens an add form in a side panel.
-- Edit and delete buttons on each row. Edit opens the same panel as add.
-- No pagination.
-- Empty states say what is missing and offer the add button. A search with no matches says so.
+| ID | Requirement |
+| --- | --- |
+| REQ-TBL-01 | Search box that filters across the visible text columns as you type. |
+| REQ-TBL-02 | Click a column heading to sort ascending, again for descending. An arrow shows the current sort. |
+| REQ-TBL-03 | "New" button that opens an add form in a side panel. |
+| REQ-TBL-04 | Edit and delete buttons on each row. Edit opens the same panel as add. |
+| REQ-TBL-05 | No pagination. |
+| REQ-TBL-06 | Empty states say what is missing and offer the add button. A search with no matches says so. |
 
 ### Activities
 
-- "Log activity" on contact and deal pages opens a form: type, description, when, follow-up date (optional).
-- Each timeline entry has edit and delete, and a "Mark done" control when it has an open follow-up.
-- Stage changes appear as "Moved from Proposal to Negotiation" with no edit or delete.
+| ID | Requirement |
+| --- | --- |
+| REQ-ACT-01 | "Log activity" on contact and deal pages opens a form: type, description, when, follow-up date (optional). |
+| REQ-ACT-02 | Each timeline entry has edit and delete, and a "Mark done" control when it has an open follow-up. |
+| REQ-ACT-03 | Stage changes appear as "Moved from Proposal to Negotiation" with no edit or delete, in the deal's timeline and in the dashboard's recent activity. |
+| REQ-ACT-04 | Timelines show the newest entry first. |
+| REQ-ACT-05 | A follow-up shows on the dashboard as upcoming or overdue until it is marked done. |
 
 ### Deleting
 
-All deletes open a confirmation dialog stating the effect, with counts:
-
-- Organization: "3 contacts will be kept and lose this organization." If it has deals: "This organization has 2 deals and can't be deleted until they are deleted or moved:" followed by the deal names as links.
-- Contact: "4 activities will be deleted. 1 deal will be kept and have no main contact."
-- Deal: "5 activities and 3 stage changes will be deleted."
-- Activity: "This activity will be deleted."
-
-The counts come from the server so they match what will actually happen.
+| ID | Requirement |
+| --- | --- |
+| REQ-DEL-01 | All deletes open a confirmation dialog stating the effect, with counts. The counts come from the server so they match what will actually happen. |
+| REQ-DEL-02 | Organization: "3 contacts will be kept and lose this organization." |
+| REQ-DEL-03 | Organization with deals: "This organization has 2 deals and can't be deleted until they are deleted or moved:" followed by the deal names as links. The dialog offers no delete button. |
+| REQ-DEL-04 | Contact: "4 activities will be deleted. 1 deal will be kept and have no main contact." |
+| REQ-DEL-05 | Deal: "5 activities and 3 stage changes will be deleted." |
+| REQ-DEL-06 | Activity: "This activity will be deleted." Nothing else is affected. |
 
 ### Late deals
 
-A deal is late when its stage is not Won or Lost and its close date is before today. In tables the close date is shown in Raspberry with a "Late" tag. On the pipeline card the same tag and colour are used. Colour is never the only signal.
+| ID | Requirement |
+| --- | --- |
+| REQ-LATE-01 | A deal is late when its stage is not Won or Lost and its close date is before today. In tables the close date is shown in Raspberry with a "Late" tag. On the pipeline card the same tag and colour are used. Colour is never the only signal. |
 
 ### Sample data
 
 Created by the backend when the database file is new, and by `npm run seed`. Dates are generated relative to today so the data always looks current.
 
-- 12 organizations in at least 6 industries (for example analytics, healthcare, logistics, retail, finance, education).
-- 40 contacts: about 12 leads, 12 qualified and 16 customers; 3 without an organization.
-- 30 deals: about 5 New, 5 Qualified, 5 Proposal, 4 Negotiation, 6 Won, 5 Lost. Values from $10,000 to $250,000. The Won deals close across the last 6 months with at least one in every month. The open deals close over the next 4 months, and 3 of them have a close date in the past.
-- About 60 activities, a mix of notes, calls and emails, with about 8 follow-ups due in the next 2 weeks and 4 overdue, and some follow-ups already done.
-- A stage-change entry for each stage a deal has moved through, so every deal past New has a full history. Lost deals are lost from different stages (some from New, some from Qualified, Proposal or Negotiation), which gives the funnel realistic early-stage figures.
+| ID | Requirement |
+| --- | --- |
+| REQ-SEED-01 | 12 organizations in at least 6 industries (for example analytics, healthcare, logistics, retail, finance, education). |
+| REQ-SEED-02 | 40 contacts: about 12 leads, 12 qualified and 16 customers; 3 without an organization. |
+| REQ-SEED-03 | 30 deals: about 5 New, 5 Qualified, 5 Proposal, 4 Negotiation, 6 Won, 5 Lost. Values from $10,000 to $250,000. The Won deals close across the last 6 months with at least one in every month. The open deals close over the next 4 months, and 3 of them have a close date in the past. |
+| REQ-SEED-04 | About 60 activities, a mix of notes, calls and emails, with about 8 follow-ups due in the next 2 weeks and 4 overdue, and some follow-ups already done. |
+| REQ-SEED-05 | A stage-change entry for each stage a deal has moved through, so every deal past New has a full history. Lost deals are lost from different stages (some from New, some from Qualified, Proposal or Negotiation), which gives the funnel realistic early-stage figures. |
+| REQ-SEED-06 | `npm run seed` resets the database to the sample data. |
 
 ### Non-functional
 
-- Runs with `npm run dev`, works on Mac, Linux and Windows, needs no internet.
-- All changes are written to SQLite straight away.
-- 500 contacts and 200 deals filter, sort and drag with no visible delay.
-- Light mode, laptop or desktop width (design for 1280 px and up, usable at 1024 px).
-- No errors in the browser console.
-- Keyboard: dialogs trap focus and close on Escape, form fields have labels, drag and drop has a keyboard alternative (see Pipeline design).
+| ID | Requirement |
+| --- | --- |
+| REQ-NFR-01 | Runs with `npm run dev`, works on Mac, Linux and Windows, needs no internet. |
+| REQ-NFR-02 | All changes are written to SQLite straight away, and are still there after a refresh and after a restart. |
+| REQ-NFR-03 | 500 contacts and 200 deals filter, sort and drag with no visible delay. |
+| REQ-NFR-04 | Light mode, laptop or desktop width (design for 1280 px and up, usable at 1024 px). |
+| REQ-NFR-05 | No errors in the browser console. |
+| REQ-NFR-06 | Keyboard: dialogs trap focus and close on Escape, form fields have labels, drag and drop has a keyboard alternative (see Pipeline design). |
+| REQ-NFR-07 | The look follows the brand: fonts, colours, surfaces and tone from `.claude/skills/brand`. |
+| REQ-NFR-08 | `npm test` runs all tests and fails if any fails. Tests use their own database and never change the user's data. |
 
 ## Design
 
 ### Architecture
 
+Code is grouped by business area, with a small shared core. Adding a later module (for example invoices) means adding a folder on each side and leaving the existing ones alone.
+
 ```
 accountable/
   package.json            npm scripts, workspace: frontend
   pyproject.toml, uv.lock
+  scripts/                check_traceability.py, generate API types
   backend/
     app/
-      main.py             FastAPI app, router wiring, error handlers
-      db.py               engine, table definitions (SQLAlchemy Core)
+      main.py             creates the app, mounts each module's router
       seed.py             sample data, reset command
-      schemas.py          Pydantic request and response models
-      routes/             organizations.py contacts.py deals.py activities.py dashboard.py
-    tests/
+      core/               config, database engine, security middleware, errors
+      stages.py           stage list, order, default probabilities (one source of truth)
+      organizations/      router.py, schemas.py, tables.py, queries.py
+      contacts/           same
+      deals/              same, plus ordering.py (drag positions) and the move rules
+      activities/         same, plus the stage-change entries
+      dashboard/          read-only figures built from the other modules
+    tests/                one folder per module above, plus core and seed
   frontend/
     src/
-      api/                typed fetch client and TanStack Query hooks
-      components/         layout, DataTable, RecordPanel, ConfirmDelete, Timeline, charts
-      pages/              Dashboard, Organizations, Contacts, Deals, Pipeline, detail pages
-      styles/             brand tokens
-    tests/
+      app/                router, layout shell, query client
+      shared/             DataTable, SidePanel, ConfirmDelete, tags, formatting, API client, generated API types, brand tokens
+      features/
+        organizations/    list page, detail page, form, query hooks
+        contacts/         same
+        deals/            same
+        pipeline/         board, columns, cards, summary panel, drag logic
+        activities/       timeline, log-activity form
+        dashboard/        figures, charts, funnel, follow-ups
   e2e/                    Playwright Test
   data/                   accountable.db (git-ignored)
 ```
+
+Rules that keep it modular without extra layers:
+
+- **Backend modules:** each owns its tables, its request and response models, its queries (SQLAlchemy Core) and its router. `queries.py` holds plain functions, with no base classes or generic repositories. Rules that go beyond a single query (moving a deal, delete impact, stage-change entries) sit in a named function in the module that owns them.
+- **Tables:** all modules register their tables on one shared metadata object in `core/`, so foreign keys work. Modules import each other's tables only for joins and delete rules, never each other's routers.
+- **Dashboard:** it only reads, and it is the one module allowed to read across all the others.
+- **Frontend features:** a feature may use `shared/` and may link to another feature's pages. It does not import another feature's internals. Components used by two or more features move to `shared/`.
+- **Stages:** the backend owns the stage list and default probabilities and serves them at `GET /api/stages`. The frontend adds only each stage's colour and icon.
+- **API types:** TypeScript types for requests and responses are generated from FastAPI's OpenAPI output (`npm run types`), so the two sides cannot disagree. The generated file is committed.
+- **Sign-in later:** all routers are mounted in `main.py`, so one shared dependency in `core/` can guard them. No user columns are added now.
+- **No migration tool in the MVP.** The database is created from the table definitions when the file is new. A table change before there is real data is handled by running `npm run seed`. Adding migrations is a decision for when the data matters or the move to Supabase begins.
 
 The frontend only talks to the backend's JSON API under `/api`. The backend is the only thing that touches the database.
 
@@ -167,6 +242,7 @@ The stack says to prefer mature libraries. Proposed:
 | Styling | Tailwind CSS, with the brand colours and fonts as theme tokens |
 | Forms and validation | React Hook Form with Zod |
 | Fonts | `@fontsource/instrument-sans`, `@fontsource/instrument-serif`, `@fontsource/jetbrains-mono` |
+| API types for the frontend | `openapi-typescript`, generated from FastAPI's OpenAPI output |
 | Backend validation | Pydantic (comes with FastAPI) |
 | Backend server | Uvicorn |
 
@@ -188,7 +264,7 @@ stage_changes(id, deal_id -> deals ON DELETE CASCADE, from_stage, to_stage, happ
 - Ids are integers. Dates are ISO strings (`YYYY-MM-DD`), timestamps are ISO 8601 UTC. Values are integer dollars.
 - `stage` and `status` and `type` are text with CHECK constraints listing the allowed values.
 - Indexes on `deals(stage, position)`, `activities(contact_id)`, `activities(deal_id)`, `activities(follow_up_date)`.
-- The database enforces the delete rules in "Deleting", and the API checks first so it can return counts and a clear message.
+- The database enforces the delete rules in REQ-DEL-01 to REQ-DEL-06, and the API checks first so it can return counts and a clear message.
 
 #### Deal ordering
 
@@ -200,6 +276,7 @@ JSON, under `/api`. Errors use `{ "detail": "message" }` with 404 for missing re
 
 | Method and path | Purpose |
 | --- | --- |
+| `GET /stages` | The stage list in order, with default probabilities. |
 | `GET /organizations` | List with contact and deal counts. |
 | `POST /organizations` | Create. |
 | `GET /organizations/{id}` | One, with its contacts and deals. |
@@ -492,21 +569,21 @@ The MVP has one user on their own computer and no sign-in. That keeps the exposu
 
 ### In the MVP
 
-| Area | Requirement |
-| --- | --- |
-| Network exposure | The backend and the dev server listen on `127.0.0.1` only, so other devices on the network cannot reach them. Binding to anything else needs an explicit setting. |
-| Cross-site requests | A website open in the same browser must not be able to read or change the data. The API accepts only JSON bodies (`Content-Type: application/json`), sends no permissive CORS headers, and rejects requests whose `Origin` or `Host` is not `localhost` or `127.0.0.1` on the app's ports. The Host check also blocks DNS rebinding. |
-| Input validation | Every request body and query parameter is validated by Pydantic: types, lengths (for example name 200 characters, notes 5,000), allowed values for stage, status and type, number ranges for value and probability, date formats. Invalid input gets a 422 and changes nothing. |
-| SQL injection | All database access uses SQLAlchemy Core expressions with bound parameters. No raw SQL and no string-built queries. |
-| Cross-site scripting | React escapes text by default. `dangerouslySetInnerHTML` is not used. A website value is only rendered as a link if it starts with `http://` or `https://`, so `javascript:` links can't be stored and clicked. |
-| Browser headers | The app is served with `Content-Security-Policy` (own origin only for scripts, styles, fonts and connections; no inline scripts), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and `X-Frame-Options: DENY`. Fonts are bundled, so no third-party origins are needed. |
-| Error handling | The API returns short messages and never stack traces or file paths. Details go to the local log only. |
-| Request limits | A maximum request body size, and a maximum length for search text. |
-| Data files | `data/` is git-ignored and the database file is created readable and writable by the current user only. The seed command only touches the configured database path. |
-| Logging | The log records method, path, status and timing. It does not record request bodies, so names, emails and notes stay out of logs. |
-| Dependencies | Lockfiles are committed (`package-lock.json`, `uv.lock`). `npm audit` and `pip-audit` are documented and run before release. Dependencies are pinned and kept to well-maintained libraries. |
-| Secrets | The MVP has none. Any later secret comes from environment variables, and `.env` files are git-ignored. |
-| Tests | Backend tests cover rejected origins and hosts, oversized bodies, invalid input, and the link-scheme rule. An end-to-end test confirms the pages load with the security headers and no console errors. |
+| ID | Area | Requirement |
+| --- | --- | --- |
+| SEC-01 | Network exposure | The backend and the dev server listen on `127.0.0.1` only, so other devices on the network cannot reach them. Binding to anything else needs an explicit setting. |
+| SEC-02 | Cross-site requests | A website open in the same browser must not be able to read or change the data. The API accepts only JSON bodies (`Content-Type: application/json`), sends no permissive CORS headers, and rejects requests whose `Origin` or `Host` is not `localhost` or `127.0.0.1` on the app's ports. The Host check also blocks DNS rebinding. |
+| SEC-03 | Input validation | Every request body and query parameter is validated by Pydantic: types, lengths (for example name 200 characters, notes 5,000), allowed values for stage, status and type, number ranges for value and probability, date formats. Invalid input gets a 422 and changes nothing. |
+| SEC-04 | SQL injection | All database access uses SQLAlchemy Core expressions with bound parameters. No raw SQL and no string-built queries. |
+| SEC-05 | Cross-site scripting | React escapes text by default. `dangerouslySetInnerHTML` is not used. A website value is only rendered as a link if it starts with `http://` or `https://`, so `javascript:` links can't be stored and clicked. |
+| SEC-06 | Browser headers | The app is served with `Content-Security-Policy` (own origin only for scripts, styles, fonts and connections; no inline scripts), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and `X-Frame-Options: DENY`. Fonts are bundled, so no third-party origins are needed. |
+| SEC-07 | Error handling | The API returns short messages and never stack traces or file paths. Details go to the local log only. |
+| SEC-08 | Request limits | A maximum request body size, and a maximum length for search text. |
+| SEC-09 | Data files | `data/` is git-ignored and the database file is created readable and writable by the current user only. The seed command only touches the configured database path. |
+| SEC-10 | Logging | The log records method, path, status and timing. It does not record request bodies, so names, emails and notes stay out of logs. |
+| SEC-11 | Dependencies | Lockfiles are committed (`package-lock.json`, `uv.lock`). `npm audit` and `pip-audit` are documented and run before release. Dependencies are pinned and kept to well-maintained libraries. |
+| SEC-12 | Secrets | The MVP has none. Any later secret comes from environment variables, and `.env` files are git-ignored. |
+| SEC-13 | Tests | Backend tests cover rejected origins and hosts, oversized bodies, invalid input, and the link-scheme rule. An end-to-end test confirms the pages load with the security headers and no console errors. |
 
 ### For later
 
@@ -530,3 +607,84 @@ These are outside the MVP, but the design leaves room for them.
 - Is it acceptable that anyone with access to your computer and browser can see the data, since the MVP has no sign-in? Disk encryption (FileVault, BitLocker) is the practical protection for now.
 - Should the MVP include a one-command backup of the database file? It's not in the intent. *Assumed: no, copy `data/accountable.db`.*
 
+## Traceability
+
+One row per requirement ID. "Intent criterion" is the success criterion in `docs/intent.md` the requirement supports (n/a means the intent doesn't number it). "Plan phase" is the phase in `docs/plan.md` that builds it. Fill in "Built in" and "Tested by" when the build is done, using file paths and test names, so each ID can be followed from the spec to the code to the proof. Set "Status" to Done, Partial, Withdrawn or Not built.
+
+| ID | Summary | Intent criterion | Plan phase | Built in | Tested by | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| REQ-DATA-01 | Organization - name (required), website, industry, notes - Has many contacts... | 2 | 1-3 | | | |
+| REQ-DATA-02 | Contact - name (required), email, phone, job title, organization (optional),... | 2 | 1-3 | | | |
+| REQ-DATA-03 | Deal - name (required), organization (required), main contact (optional),... | 2 | 1-3 | | | |
+| REQ-DATA-04 | Activity - type: note, call or email (required), contact or deal (exactly... | 2 | 1-3 | | | |
+| REQ-DATA-05 | Stage change - deal, from stage, to stage, happened at - Created by the... | 2 | 1-3 | | | |
+| REQ-DATA-06 | Stages are New, Qualified, Proposal, Negotiation, Won and Lost, in that... | 2 | 1-3 | | | |
+| REQ-DATA-07 | A deal takes the default probability of its new stage whenever its stage... | 4 | 3 | | | |
+| REQ-DATA-08 | When a deal moves to Won or Lost, its close date becomes that day. | 4 | 3 | | | |
+| REQ-DASH-01 | Summary figures: open pipeline value, expected revenue (value × probability,... | 5, 6, 7 | 4, 8 | | | |
+| REQ-DASH-02 | Line chart: revenue won by month for the last 12 months. | 5, 6, 7 | 4, 8 | | | |
+| REQ-DASH-03 | Bar chart: deals won by month for the same months. | 5, 6, 7 | 4, 8 | | | |
+| REQ-DASH-04 | Pipeline visual: a funnel of value reaching each stage, including lost deals... | 5, 6, 7 | 4, 8 | | | |
+| REQ-DASH-05 | Recent activity: the latest 10 entries across all activities and stage... | 5, 6, 7 | 4, 8 | | | |
+| REQ-DASH-06 | Follow-ups: overdue and upcoming, each with a "Mark done" button and a link... | 5, 6, 7 | 4, 8 | | | |
+| REQ-DASH-07 | The dashboard is the landing page, and its figures match the data and change... | 6 | 4, 8 | | | |
+| REQ-ORG-01 | Table: name, industry, website, number of contacts, number of deals. | 2, 3 | 6 | | | |
+| REQ-ORG-02 | Detail page: the fields, its contacts (linked) and its deals (linked, with... | 2, 3 | 6 | | | |
+| REQ-CON-01 | Table: name, email, phone, job title, organization, status. | 2, 3 | 6 | | | |
+| REQ-CON-02 | A status filter (All, Lead, Qualified, Customer) sits above the table. | 2, 3 | 6 | | | |
+| REQ-CON-03 | Detail page: the fields, the organization (linked), the deals they are main... | 2, 3 | 6 | | | |
+| REQ-DEAL-01 | Table: name, organization, main contact, stage, value, probability, close... | 2, 4 | 6 | | | |
+| REQ-DEAL-02 | Detail page: the fields, organization and main contact (linked), a button to... | 2, 4 | 6 | | | |
+| REQ-PIPE-01 | One column per stage, in stage order. Each column has a header in its stage... | 4 | 7 | | | |
+| REQ-PIPE-02 | A summary panel above the board shows the total value and expected revenue... | 4 | 7 | | | |
+| REQ-PIPE-03 | Cards show deal name, organization, value, probability and close date. Late... | 4 | 7 | | | |
+| REQ-PIPE-04 | Drag a card to another column or to a place within a column. A card can be... | 4 | 7 | | | |
+| REQ-PIPE-05 | Each column has an "Add deal" button that opens the deal form with that... | 4 | 7 | | | |
+| REQ-PIPE-06 | Totals update immediately when a card is dropped, without waiting for the... | 4 | 7 | | | |
+| REQ-PIPE-07 | Clicking a card opens the deal's page. | 4 | 7 | | | |
+| REQ-PIPE-08 | The board and column totals cover open deals only. Won and Lost columns show... | 4 | 7 | | | |
+| REQ-TBL-01 | Search box that filters across the visible text columns as you type. | 2 | 5, 6 | | | |
+| REQ-TBL-02 | Click a column heading to sort ascending, again for descending. An arrow... | 2 | 5, 6 | | | |
+| REQ-TBL-03 | "New" button that opens an add form in a side panel. | 2 | 5, 6 | | | |
+| REQ-TBL-04 | Edit and delete buttons on each row. Edit opens the same panel as add. | 2 | 5, 6 | | | |
+| REQ-TBL-05 | No pagination. | 2 | 5, 6 | | | |
+| REQ-TBL-06 | Empty states say what is missing and offer the add button. A search with no... | 2 | 5, 6 | | | |
+| REQ-ACT-01 | "Log activity" on contact and deal pages opens a form: type, description,... | 5 | 3, 6 | | | |
+| REQ-ACT-02 | Each timeline entry has edit and delete, and a "Mark done" control when it... | 5 | 3, 6 | | | |
+| REQ-ACT-03 | Stage changes appear as "Moved from Proposal to Negotiation" with no edit or... | 5 | 3, 6 | | | |
+| REQ-ACT-04 | Timelines show the newest entry first. | 5 | 3, 6 | | | |
+| REQ-ACT-05 | A follow-up shows on the dashboard as upcoming or overdue until it is marked... | 5 | 4, 8 | | | |
+| REQ-DEL-01 | All deletes open a confirmation dialog stating the effect, with counts. The... | 2 | 2, 6 | | | |
+| REQ-DEL-02 | Organization: "3 contacts will be kept and lose this organization." | 2 | 2, 6 | | | |
+| REQ-DEL-03 | Organization with deals: "This organization has 2 deals and can't be deleted... | 2 | 2, 6 | | | |
+| REQ-DEL-04 | Contact: "4 activities will be deleted. 1 deal will be kept and have no main... | 2 | 2, 6 | | | |
+| REQ-DEL-05 | Deal: "5 activities and 3 stage changes will be deleted." | 2 | 2, 6 | | | |
+| REQ-DEL-06 | Activity: "This activity will be deleted." Nothing else is affected. | 2 | 2, 6 | | | |
+| REQ-LATE-01 | A deal is late when its stage is not Won or Lost and its close date is... | 4 | 6, 7 | | | |
+| REQ-SEED-01 | 12 organizations in at least 6 industries (for example analytics,... | 1, 2 | 1 | | | |
+| REQ-SEED-02 | 40 contacts: about 12 leads, 12 qualified and 16 customers; 3 without an... | 1, 2 | 1 | | | |
+| REQ-SEED-03 | 30 deals: about 5 New, 5 Qualified, 5 Proposal, 4 Negotiation, 6 Won, 5... | 1, 2 | 1 | | | |
+| REQ-SEED-04 | About 60 activities, a mix of notes, calls and emails, with about 8... | 1, 2 | 1 | | | |
+| REQ-SEED-05 | A stage-change entry for each stage a deal has moved through, so every deal... | 1, 2 | 1 | | | |
+| REQ-SEED-06 | `npm run seed` resets the database to the sample data. | 2 | 1 | | | |
+| REQ-NFR-01 | Runs with `npm run dev`, works on Mac, Linux and Windows, needs no internet. | 1 | 0, 9 | | | |
+| REQ-NFR-02 | All changes are written to SQLite straight away, and are still there after a... | 2 | 1, 9 | | | |
+| REQ-NFR-03 | 500 contacts and 200 deals filter, sort and drag with no visible delay. | 1, 7, 8 | 0, 9 | | | |
+| REQ-NFR-04 | Light mode, laptop or desktop width (design for 1280 px and up, usable at... | 1, 7, 8 | 0, 9 | | | |
+| REQ-NFR-05 | No errors in the browser console. | 8 | 9 | | | |
+| REQ-NFR-06 | Keyboard: dialogs trap focus and close on Escape, form fields have labels,... | 1, 7, 8 | 0, 9 | | | |
+| REQ-NFR-07 | The look follows the brand: fonts, colours, surfaces and tone from... | 7 | 5, 8 | | | |
+| REQ-NFR-08 | `npm test` runs all tests and fails if any fails. Tests use their own... | 8 | 0, 9 | | | |
+| SEC-01 | Network exposure - The backend and the dev server listen on `127.0.0.1`... | n/a | 1, 9 | | | |
+| SEC-02 | Cross-site requests - A website open in the same browser must not be able to... | n/a | 1, 9 | | | |
+| SEC-03 | Input validation - Every request body and query parameter is validated by... | n/a | 1, 9 | | | |
+| SEC-04 | SQL injection - All database access uses SQLAlchemy Core expressions with... | n/a | 1, 9 | | | |
+| SEC-05 | Cross-site scripting - React escapes text by default.... | n/a | 1, 9 | | | |
+| SEC-06 | Browser headers - The app is served with `Content-Security-Policy` (own... | n/a | 1, 9 | | | |
+| SEC-07 | Error handling - The API returns short messages and never stack traces or... | n/a | 1, 9 | | | |
+| SEC-08 | Request limits - A maximum request body size, and a maximum length for... | n/a | 1, 9 | | | |
+| SEC-09 | Data files - `data/` is git-ignored and the database file is created... | n/a | 1, 9 | | | |
+| SEC-10 | Logging - The log records method, path, status and timing. It does not... | n/a | 1, 9 | | | |
+| SEC-11 | Dependencies - Lockfiles are committed (`package-lock.json`, `uv.lock`).... | n/a | 1, 9 | | | |
+| SEC-12 | Secrets - The MVP has none. Any later secret comes from environment... | n/a | 1, 9 | | | |
+| SEC-13 | Tests - Backend tests cover rejected origins and hosts, oversized bodies,... | n/a | 1, 9 | | | |
